@@ -24,12 +24,19 @@ export default function RootLayout({ children }) {
   return (
     <html lang="zh-CN">
       <head>
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P59DTP5D"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments)}
-          gtag('js', new Date());
-        </script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-P59DTP5D"
+        />
       </head>
       <body>
         <div className="app-shell">
