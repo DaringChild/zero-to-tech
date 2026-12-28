@@ -7,7 +7,7 @@
 
 export const home = {
   heroTitle: "关于我",
-  heroSubtitle: "创意，灵感，作品，心得",
+  heroSubtitle: "创意，灵感，作品",
   featuredWork: {
     kicker: "作品",
     title: "文字实验室",
