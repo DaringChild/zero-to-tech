@@ -54,48 +54,24 @@ jobs:
           server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
         run: |
           ssh "$server" bash -se -- "$GITHUB_SHA" <<'UBUNTU'
-            set -Eeuo pipefail
-            trap 'echo "部署失败，行号: $LINENO，命令: $BASH_COMMAND"' ERR
-
-            echo "步骤1: 进入项目目录"
             cd ~/zero-to-tech
-
             commit=$1
-            echo "步骤2: 当前任务版本 $commit"
-
             git fetch origin main
-
-            remote_commit=$(git rev-parse FETCH_HEAD)
-            echo "步骤3: 远程最新版本 $remote_commit"
-
-            if [ "$remote_commit" != "$commit" ]; then
-              echo "当前部署任务已过期，跳过部署"
-              exit 0
+            if [ "$(git rev-parse FETCH_HEAD)" != "$commit" ]; then
+              echo "main 已有新的提交，请查看最新一次推送的发布结果"
+              exit 1
             fi
-
-            echo "步骤4: 检查分支"
             test "$(git branch --show-current)" = main
-
-            echo "步骤5: 检查工作区"
-            git status --short
-            test -z "$(git status --porcelain)"
-
-            echo "步骤6: 更新代码"
+            git diff --quiet HEAD --
             git merge --ff-only "$commit"
+            test "$(git rev-parse HEAD)" = "$commit"
 
-            echo "步骤7: 安装依赖"
             backend/.venv/bin/pip install -r backend/requirements.txt
-
-            echo "步骤8: 重启服务"
             sudo -n /usr/bin/systemctl restart zero-backend
-
-            echo "步骤9: 健康检查"
             curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
               http://127.0.0.1:8000/api/profile -o /dev/null
-
-            echo "部署成功: $commit"
           UBUNTU
-          
+
       - name: 上传前端构建产物
         env:
           server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
